@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Medical Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 AI Medical Assistant</h1>
+            <p class="subtitle">Powered by Groq AI</p>
+        </header>
+
+        <div class="disclaimer">
+            <strong>⚠️ Important Disclaimer:</strong> This chatbot provides general health information only. 
+            It is NOT a substitute for professional medical advice, diagnosis, or treatment. 
+            Always consult with qualified healthcare providers for medical concerns.
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('chat')">
+                💬 Chat Assistant
+            </button>
+            <button class="tab-btn" onclick="switchTab('diagnosis')">
+                🩺 Medical Diagnosis
+            </button>
+            <button class="tab-btn" onclick="switchTab('image')">
+                📷 Image Analysis
+            </button>
+        </div>
+
+        <!-- Chat Tab Content -->
+        <div class="tab-content active" id="chatTab">
+            <div class="chat-container">
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="findNearbyHospitals()">
+                        📍 Find Nearby Hospitals
+                    </button>
+                </div>
+                
+                <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    <div class="message-content">
+                        <strong>Medical Assistant:</strong>
+                        <p>Hello! I'm your AI medical information assistant. I can help answer general health questions, 
+                        provide information about symptoms, and offer guidance on when to seek medical care. 
+                        How can I assist you today?</p>
+                    </div>
+                </div>
+            </div>
+
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="userInput" 
+                            placeholder="Type your health question here..." 
+                            rows="3"
+                        ></textarea>
+                        <button id="sendButton" onclick="sendMessage()">
+                            <span id="buttonText">Send</span>
+                            <span id="buttonLoader" class="loader" style="display: none;"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagnosis Tab Content -->
+        <div class="tab-content" id="diagnosisTab">
+            <div class="diagnosis-container">
+                <div class="diagnosis-form">
+                    <h3>🩺 Symptom Analysis & Diagnosis Assistant</h3>
+                    <p class="diagnosis-intro">Provide your symptoms and medical history for an AI-powered preliminary assessment.</p>
+                    
+                    <form id="diagnosisForm" onsubmit="submitDiagnosis(event)">
+                        <div class="form-group">
+                            <label for="symptoms">Main Symptoms *</label>
+                            <textarea 
+                                id="symptoms" 
+                                placeholder="e.g., fever, headache, cough..."
+                                rows="3"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="duration">Duration</label>
+                            <input 
+                                type="text" 
+                                id="duration" 
+                                placeholder="e.g., 3 days, 1 week..."
+                            />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="severity">Severity Level</label>
+                            <select id="severity">
+                                <option value="">Select severity</option>
+                                <option value="mild">Mild</option>
+                                <option value="moderate">Moderate</option>
+                                <option value="severe">Severe</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input 
+                                type="number" 
+                                id="age" 
+                                placeholder="Your age"
+                                min="1"
+                                max="120"
+                            />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="medicalHistory">Medical History</label>
+                            <textarea 
+                                id="medicalHistory" 
+                                placeholder="Existing conditions, allergies, medications..."
+                                rows="2"
+                            ></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="additionalInfo">Additional Information</label>
+                            <textarea 
+                                id="additionalInfo" 
+                                placeholder="Any other relevant details..."
+                                rows="2"
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-diagnosis-btn" id="diagnosisSubmitBtn">
+                            <span id="diagnosisButtonText">🔍 Analyze Symptoms</span>
+                            <span id="diagnosisButtonLoader" class="loader" style="display: none;"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="diagnosis-results" id="diagnosisResults">
+                    <div class="welcome-message">
+                        <h3>👋 Welcome to Medical Diagnosis Assistant</h3>
+                        <p>Fill out the form to receive a preliminary assessment of your symptoms. Our AI will analyze your information and provide:</p>
+                        <ul>
+                            <li>🔍 Possible conditions</li>
+                            <li>⚠️ Severity assessment</li>
+                            <li>💊 General recommendations</li>
+                            <li>🏥 When to seek immediate care</li>
+                        </ul>
+                        <p><strong>Remember:</strong> This is not a substitute for professional medical diagnosis.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Analysis Tab Content -->
+        <div class="tab-content" id="imageTab">
+            <div class="image-analysis-container">
+                <div class="image-upload-section">
+                    <h3>📷 Medical Image Analysis</h3>
+                    <p class="image-intro">Upload medical images for AI-powered preliminary analysis. Supports X-rays, scans, skin conditions, wounds, and more.</p>
+                    
+                    <div class="upload-area" id="uploadArea" onclick="document.getElementById('imageInput').click()">
+                        <div class="upload-icon">📁</div>
+                        <p class="upload-text">Click to upload or drag and drop</p>
+                        <p class="upload-subtext">Supports: JPG, PNG, JPEG (Max 5MB)</p>
+                    </div>
+                    
+                    <input 
+                        type="file" 
+                        id="imageInput" 
+                        accept="image/jpeg,image/png,image/jpg" 
+                        style="display: none;"
+                        onchange="handleImageUpload(event)"
+                    />
+                    
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImg" src="" alt="Preview" />
+                        <button class="remove-image-btn" onclick="removeImage()">✕ Remove</button>
+                    </div>
+
+                    <div class="image-form">
+                        <div class="form-group">
+                            <label for="imageType">Image Type *</label>
+                            <select id="imageType" required>
+                                <option value="">Select type</option>
+                                <option value="xray">X-Ray</option>
+                                <option value="scan">CT/MRI Scan</option>
+                                <option value="skin">Skin Condition</option>
+                                <option value="wound">Wound/Injury</option>
+                                <option value="rash">Rash/Allergy</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="imageDescription">Detailed Description * <span style="color: #dc3545; font-size: 0.9em;">(Be specific: body part, visible features, hardware, symptoms)</span></label>
+                            <textarea 
+                                id="imageDescription" 
+                                placeholder="Example: Hand X-ray showing surgical plates and screws on radius and ulna, patient has wrist pain after surgery 3 months ago..."
+                                rows="4"
+                                required
+                            ></textarea>
+                            <small style="color: #666; display: block; margin-top: 5px;">
+                                💡 Better descriptions = more accurate analysis. Include: location, visible features, symptoms, timeline.
+                            </small>
+                        </div>
+
+                        <button class="submit-image-btn" id="analyzeImageBtn" onclick="analyzeImage()" disabled>
+                            <span id="imageButtonText">🔍 Analyze Image</span>
+                            <span id="imageButtonLoader" class="loader" style="display: none;"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="image-results" id="imageResults">
+                    <div class="welcome-message">
+                        <h3>👋 Welcome to Medical Image Analysis</h3>
+                        <p>Upload a medical image and provide a detailed description to receive AI-powered analysis tailored to your specific case.</p>
+                        
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #ffc107;">
+                            <h4 style="margin-top: 0; color: #856404;">📝 How to Get Best Results:</h4>
+                            <ol style="margin: 10px 0; padding-left: 20px; color: #856404;">
+                                <li>Select the correct image type</li>
+                                <li>Provide a DETAILED description including:
+                                    <ul>
+                                        <li>Specific body part/region</li>
+                                        <li>Visible features (hardware, abnormalities)</li>
+                                        <li>Symptoms and timeline</li>
+                                        <li>Any relevant medical history</li>
+                                    </ul>
+                                </li>
+                                <li>The more specific you are, the better the analysis</li>
+                            </ol>
+                        </div>
+                        
+                        <p><strong>⚠️ Important:</strong> The AI analyzes based on your description since it cannot directly "see" the image. Always consult healthcare professionals for actual diagnosis.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Emergency? Call your local emergency number immediately (911 in US, 112 in EU, etc.)</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
